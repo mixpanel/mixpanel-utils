@@ -1,5 +1,12 @@
 # Changelog
 
+## [v3.0.1](https://github.com/mixpanel/mixpanel-utils/tree/v3.0.1) (2026-12-08)
+
+### Fixes
+- update debug log headers ([#94](https://github.com/mixpanel/mixpanel-utils/pull/94))
+
+[Full Changelog](https://github.com/mixpanel/mixpanel-utils/compare/v3.0.0...v3.0.1)
+
 ## [v3.0.0](https://github.com/mixpanel/mixpanel-utils/tree/v3.0.0) (2026-11-25)
 
 ### BREAKING CHANGES
