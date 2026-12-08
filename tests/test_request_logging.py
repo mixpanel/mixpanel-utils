@@ -1,6 +1,7 @@
 """Tests for the debug output written by request()."""
 
 import base64
+import json
 import logging
 from unittest.mock import MagicMock, patch
 
@@ -24,6 +25,15 @@ def _fake_response():
     return resp
 
 
+def _logged_headers(caplog):
+    prefix = "Request Headers: "
+    for record in caplog.records:
+        message = record.getMessage()
+        if message.startswith(prefix):
+            return json.loads(message[len(prefix):])
+    raise AssertionError("no request headers line was logged")
+
+
 def test_request_headers_debug_log_omits_authorization_value(caplog):
     client = _client()
     encoded = base64.b64encode(f"{_USERNAME}:{_PASSWORD}".encode()).decode()
@@ -33,8 +43,7 @@ def test_request_headers_debug_log_omits_authorization_value(caplog):
         client.request(client.formatted_api, ["engage"], {"a": 1}, "GET")
 
     log_text = caplog.text
-    assert "Request Headers" in log_text
-    assert "<redacted>" in log_text
+    assert _logged_headers(caplog)["Authorization"] == "<redacted>"
     assert encoded not in log_text
     assert _PASSWORD not in log_text
 
@@ -52,4 +61,4 @@ def test_request_headers_debug_log_keeps_other_headers(caplog):
             client.import_api, ["import"], {"data": b"[]"}, "POST"
         )
 
-    assert '"Content-Type": "application/json"' in caplog.text
+    assert _logged_headers(caplog)["Content-Type"] == "application/json"
