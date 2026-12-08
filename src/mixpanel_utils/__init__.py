@@ -152,6 +152,24 @@ class MixpanelUtils(object):
         else:
             MixpanelUtils.LOGGER.setLevel(logging.WARNING)
 
+    # Header names whose values are replaced with a placeholder in debug output.
+    _MASKED_HEADER_NAMES = frozenset({"authorization", "proxy-authorization", "cookie"})
+    _MASKED_HEADER_SUBSTRINGS = ("token", "secret", "api-key", "apikey", "password")
+
+    @staticmethod
+    def _headers_for_log(headers):
+        """Returns a copy of headers suitable for debug output; the input is not modified."""
+        logged = {}
+        for name, value in headers.items():
+            lowered = name.lower()
+            if lowered in MixpanelUtils._MASKED_HEADER_NAMES or any(
+                part in lowered for part in MixpanelUtils._MASKED_HEADER_SUBSTRINGS
+            ):
+                logged[name] = "<redacted>"
+            else:
+                logged[name] = value
+        return logged
+
     @staticmethod
     def export_data(
             data, output_file, append_mode=False, format="json", compress=False
@@ -282,11 +300,9 @@ class MixpanelUtils(object):
             MixpanelUtils.LOGGER.debug(f"Request URL: {request_url}")
 
             request = urllib.request.Request(request_url, data, headers, method=method)
-            logged_headers = {
-                k: ("<redacted>" if k.lower() == "authorization" else v)
-                for k, v in headers.items()
-            }
-            MixpanelUtils.LOGGER.debug(f"Request Headers: {json.dumps(logged_headers)}")
+            MixpanelUtils.LOGGER.debug(
+                f"Request Headers: {json.dumps(MixpanelUtils._headers_for_log(headers))}"
+            )
 
             try:
                 response = urllib.request.urlopen(request, timeout=self.timeout)

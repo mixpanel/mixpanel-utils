@@ -111,6 +111,8 @@ mputils = MixpanelUtils(
 
 When initializing the MixpanelUtils class you must provide Service Account credentials: `service_account_username`, `service_account_password`, and `project_id`. All three parameters are required. You may specify a project `token` (this is required if you are importing). You may also specify a `timeout` for request queries (in seconds), the number of CPU cores to use with `pool_size` (defaults to all), the maximum number of simultaneous read connections to make with `read_pool_size`, and the maximum number of retries an import will attempt at a time before giving up.
 
+Setting `debug=True` logs each request's method, URL and headers at the DEBUG level. The values of `Authorization` and similar headers are shown as `<redacted>`. The logger is shared by every `MixpanelUtils` instance in a process, so once one instance turns on debug output, the others log at DEBUG level too.
+
 If your project participates in EU residency, you should specify `residency='eu'` when initializing. If your project participates in India residency, you should specify `residency='in'` when initializing.
 
 When exporting group data, `data_group_id` should be defined (can be found within project settings, in the group analytics section); this applies to directly calling `export_groups` or if you are making an update/deletion and passing a query parameter instead of a list of group profiles. For updates/deletes, a `group_key` must also be provided (like company_id or team_id). 
