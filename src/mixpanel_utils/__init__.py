@@ -282,7 +282,11 @@ class MixpanelUtils(object):
             MixpanelUtils.LOGGER.debug(f"Request URL: {request_url}")
 
             request = urllib.request.Request(request_url, data, headers, method=method)
-            MixpanelUtils.LOGGER.debug(f"Request Headers: {json.dumps(headers)}")
+            logged_headers = {
+                k: ("<redacted>" if k.lower() == "authorization" else v)
+                for k, v in headers.items()
+            }
+            MixpanelUtils.LOGGER.debug(f"Request Headers: {json.dumps(logged_headers)}")
 
             try:
                 response = urllib.request.urlopen(request, timeout=self.timeout)
