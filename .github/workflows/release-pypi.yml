@@ -14,8 +14,9 @@ name: Publish Release to PyPI
 #   publish        Downloads dist/* and uploads it to PyPI.
 #   github-release Creates the draft GitHub release after publishing.
 #
-# Tests run in test.yml on every PR and push to master, and the tag must
-# point at a commit on master.
+# Tests run in test.yml on pull requests only; nothing re-runs them on master
+# after merge or during this workflow. Tag a commit on master whose PR checks
+# passed (normally the merged release-prep PR).
 on:
   push:
     tags:
